@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Royal Biryani — Dum Cooked. Royally Served.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500;1,600&family=Playfair+Display:ital,wght@0,700;1,700&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --charcoal:#1A0F0A;
+    --chili:#C0392B;
+    --chili-deep:#8E2A1F;
+    --brass:#D4A24C;
+    --brass-light:#E8C887;
+    --cream:#F5E6D3;
+    --tandoor:#3D1F12;
+    --smoke: rgba(245,230,211,0.06);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--charcoal);
+    color:var(--cream);
+    font-family:'Jost', sans-serif;
+    overflow-x:hidden;
+    cursor:default;
+  }
+  ::selection{background:var(--chili); color:var(--cream);}
+  h1,h2,h3,.display{
+    font-family:'Playfair Display', serif;
+    font-weight:700;
+    letter-spacing:-0.01em;
+  }
+  .italic-serif{
+    font-family:'Cormorant Garamond', serif;
+    font-style:italic;
+  }
+  a{color:inherit; text-decoration:none;}
+  img{display:block; max-width:100%;}
+
+  /* grain overlay for cinematic texture */
+  .grain{
+    position:fixed; inset:0; z-index:999; pointer-events:none;
+    opacity:0.035; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* ===== NAV ===== */
+  nav{
+    position:fixed; top:0; left:0; right:0; z-index:100;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:28px 6vw;
+    transition:background .4s ease, padding .4s ease;
+    mix-blend-mode:normal;
+  }
+  nav.scrolled{
+    background:rgba(26,15,10,0.92);
+    backdrop-filter:blur(10px);
+    padding:16px 6vw;
+    border-bottom:1px solid rgba(212,162,76,0.15);
+  }
+  .logo{
+    font-family:'Playfair Display', serif;
+    font-size:1.4rem; font-weight:700;
+    color:var(--cream);
+    letter-spacing:0.02em;
+  }
+  .logo span{color:var(--brass);}
+  .nav-links{display:flex; gap:42px; font-size:0.82rem; letter-spacing:0.12em; text-transform:uppercase;}
+  .nav-links a{position:relative; padding-bottom:4px; opacity:0.85; transition:opacity .3s;}
+  .nav-links a:hover{opacity:1;}
+  .nav-links a::after{
+    content:''; position:absolute; left:0; bottom:0; width:0; height:1px;
+    background:var(--brass); transition:width .35s ease;
+  }
+  .nav-links a:hover::after{width:100%;}
+  .nav-cta{
+    border:1px solid var(--brass); color:var(--brass);
+    padding:10px 24px; font-size:0.78rem; letter-spacing:0.1em; text-transform:uppercase;
+    border-radius:2px; transition:all .35s ease;
+  }
+  .nav-cta:hover{background:var(--brass); color:var(--charcoal);}
+  .menu-toggle{display:none; flex-direction:column; gap:5px; cursor:pointer; z-index:101;}
+  .menu-toggle span{width:26px; height:2px; background:var(--cream);}
+
+  /* ===== HERO ===== */
+  .hero{
+    position:relative; height:100vh; min-height:680px;
+    display:flex; align-items:center; justify-content:center;
+    overflow:hidden;
+  }
+  .hero-bg{
+    position:absolute; inset:0; width:100%; height:100%;
+  }
+  .hero-bg img{
+    width:100%; height:100%; object-fit:cover;
+    filter:brightness(0.45) saturate(1.1) contrast(1.05);
+    transform:scale(1.15);
+  }
+  .hero-bg::after{
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(180deg, rgba(26,15,10,0.55) 0%, rgba(26,15,10,0.25) 40%, rgba(26,15,10,0.85) 100%);
+  }
+  .steam-layer{
+    position:absolute; inset:0; pointer-events:none; z-index:2;
+    background:radial-gradient(ellipse 60% 50% at 50% 70%, rgba(245,230,211,0.12), transparent 70%);
+    opacity:0.8;
+  }
+  .hero-content{
+    position:relative; z-index:3; text-align:center; padding:0 20px;
+    max-width:900px;
+  }
+  .hero-eyebrow{
+    font-size:0.78rem; letter-spacing:0.3em; text-transform:uppercase;
+    color:var(--brass-light); margin-bottom:22px; opacity:0;
+    display:flex; align-items:center; justify-content:center; gap:14px;
+  }
+  .hero-eyebrow .line{width:36px; height:1px; background:var(--brass);}
+  .hero h1{
+    font-size:clamp(3.2rem, 9vw, 7.5rem);
+    line-height:0.95;
+    color:var(--cream);
+    text-shadow:0 4px 40px rgba(0,0,0,0.5);
+    opacity:0;
+  }
+  .hero h1 em{
+    font-style:italic; color:var(--brass-light);
+    font-family:'Cormorant Garamond', serif;
+    font-weight:600;
+  }
+  .hero-sub{
+    margin-top:26px; font-size:1.05rem; font-weight:300; letter-spacing:0.02em;
+    color:rgba(245,230,211,0.78); max-width:520px; margin-inline:auto;
+    opacity:0;
+  }
+  .hero-actions{
+    margin-top:44px; display:flex; gap:20px; justify-content:center; flex-wrap:wrap;
+    opacity:0;
+  }
+  .btn-primary{
+    background:var(--chili); color:var(--cream); padding:16px 38px;
+    font-size:0.85rem; letter-spacing:0.12em; text-transform:uppercase;
+    border-radius:2px; transition:all .35s ease; border:1px solid var(--chili);
+  }
+  .btn-primary:hover{background:transparent; color:var(--chili);}
+  .btn-ghost{
+    border:1px solid rgba(245,230,211,0.4); color:var(--cream); padding:16px 38px;
+    font-size:0.85rem; letter-spacing:0.12em; text-transform:uppercase;
+    border-radius:2px; transition:all .35s ease;
+  }
+  .btn-ghost:hover{border-color:var(--brass); background:rgba(212,162,76,0.08);}
+
+  .scroll-cue{
+    position:absolute; bottom:38px; left:50%; transform:translateX(-50%);
+    z-index:3; display:flex; flex-direction:column; align-items:center; gap:10px;
+    font-size:0.68rem; letter-spacing:0.2em; text-transform:uppercase; color:rgba(245,230,211,0.55);
+    opacity:0;
+  }
+  .scroll-cue .stick{width:1px; height:38px; background:linear-gradient(180deg, var(--brass), transparent); position:relative; overflow:hidden;}
+  .scroll-cue .stick::after{
+    content:''; position:absolute; top:-100%; left:0; width:100%; height:100%;
+    background:var(--brass-light); animation:scrollDown 2s ease-in-out infinite;
+  }
+  @keyframes scrollDown{ to{ top:100%; } }
+
+  /* ===== SECTION SHARED ===== */
+  section{position:relative; padding:140px 6vw;}
+  .eyebrow{
+    font-size:0.78rem; letter-spacing:0.28em; text-transform:uppercase;
+    color:var(--brass); margin-bottom:18px; display:flex; align-items:center; gap:14px;
+  }
+  .eyebrow .line{width:32px; height:1px; background:var(--chili);}
+  .section-title{
+    font-size:clamp(2.2rem, 5vw, 3.6rem); line-height:1.05; max-width:760px;
+  }
+  .section-lead{
+    margin-top:24px; font-size:1.05rem; color:rgba(245,230,211,0.65); max-width:560px; font-weight:300;
+  }
+
+  /* ===== ABOUT / STORY ===== */
+  .story{background:var(--charcoal);}
+  .story-grid{
+    display:grid; grid-template-columns:1.1fr 0.9fr; gap:80px; align-items:center;
+    margin-top:80px;
+  }
+  .story-img-wrap{position:relative; border-radius:4px; overflow:hidden;}
+  .story-img-wrap img{width:100%; height:560px; object-fit:cover;}
+  .story-img-wrap::before{
+    content:''; position:absolute; inset:0;
+    border:1px solid var(--brass); transform:translate(16px,16px);
+    z-index:-1; border-radius:4px;
+  }
+  .story-stats{display:flex; gap:50px; margin-top:46px; flex-wrap:wrap;}
+  .stat-num{font-family:'Playfair Display', serif; font-size:2.6rem; color:var(--brass-light);}
+  .stat-label{font-size:0.78rem; letter-spacing:0.1em; text-transform:uppercase; color:rgba(245,230,211,0.55); margin-top:6px;}
+  .story-text p{margin-top:20px; line-height:1.8; color:rgba(245,230,211,0.72); font-weight:300; font-size:1.02rem;}
+
+  /* ===== THE DUM SEAL — signature scroll moment ===== */
+  .dum-section{
+    position:relative; height:180vh; background:var(--tandoor);
+    overflow:hidden;
+  }
+  .dum-sticky{
+    position:sticky; top:0; height:100vh; display:flex; align-items:center; justify-content:center;
+    overflow:hidden;
+  }
+  .dum-pot-img{
+    position:absolute; bottom:-5%; left:50%; transform:translateX(-50%);
+    width:min(70vw, 620px); z-index:1; filter:drop-shadow(0 30px 60px rgba(0,0,0,0.6));
+  }
+  .dum-pot-img img{border-radius:50%; aspect-ratio:1; object-fit:cover; border:6px solid var(--brass);}
+  .dum-lid{
+    position:absolute; top:8%; left:50%; transform:translateX(-50%);
+    width:min(74vw, 660px); z-index:3;
+  }
+  .dum-lid svg{width:100%; display:block;}
+  .dum-caption{
+    position:absolute; z-index:4; text-align:center; top:14%; left:50%; transform:translateX(-50%);
+    pointer-events:none;
+  }
+  .dum-caption .eyebrow{justify-content:center;}
+  .dum-caption h2{font-size:clamp(2rem,5vw,3.2rem); color:var(--cream);}
+  .dum-caption .italic-serif{color:var(--brass-light); font-size:1.3em;}
+  .dum-reveal{
+    position:absolute; bottom:6%; left:50%; transform:translateX(-50%);
+    text-align:center; opacity:0; z-index:4; width:90%; max-width:560px;
+  }
+  .dum-reveal p{color:rgba(245,230,211,0.75); font-weight:300; line-height:1.7;}
+  .steam-particles{position:absolute; inset:0; z-index:2; pointer-events:none;}
+  .steam-particles span{
+    position:absolute; bottom:35%; width:10px; height:10px; border-radius:50%;
+    background:radial-gradient(circle, rgba(245,230,211,0.5), transparent 70%);
+    filter:blur(6px);
+  }
+
+  /* ===== MENU ===== */
+  .menu{background:var(--charcoal);}
+  .menu-header{display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:30px;}
+  .menu-tabs{display:flex; gap:10px; margin-top:40px; flex-wrap:wrap;}
+  .menu-tab{
+    padding:10px 22px; border:1px solid rgba(212,162,76,0.3); border-radius:30px;
+    font-size:0.8rem; letter-spacing:0.06em; text-transform:uppercase; cursor:pointer;
+    transition:all .3s ease; color:rgba(245,230,211,0.7);
+  }
+  .menu-tab.active, .menu-tab:hover{background:var(--brass); color:var(--charcoal); border-color:var(--brass);}
+  .menu-grid{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:1px;
+    margin-top:60px; background:rgba(212,162,76,0.15);
+  }
+  .menu-item{
+    background:var(--charcoal); padding:42px 34px; position:relative; overflow:hidden;
+    transition:background .4s ease;
+  }
+  .menu-item:hover{background:var(--tandoor);}
+  .menu-item .tag{
+    font-size:0.68rem; letter-spacing:0.15em; text-transform:uppercase; color:var(--chili);
+    margin-bottom:14px; display:inline-block;
+  }
+  .menu-item h3{font-size:1.5rem; color:var(--cream); margin-bottom:10px;}
+  .menu-item p{font-size:0.9rem; color:rgba(245,230,211,0.55); font-weight:300; line-height:1.6; margin-bottom:18px;}
+  .menu-item .price{font-family:'Playfair Display', serif; font-size:1.3rem; color:var(--brass-light);}
+  .menu-item::before{
+    content:''; position:absolute; top:0; left:0; width:3px; height:0; background:var(--chili);
+    transition:height .4s ease;
+  }
+  .menu-item:hover::before{height:100%;}
+
+  /* ===== GALLERY MARQUEE ===== */
+  .gallery{background:var(--tandoor); padding-block:120px; overflow:hidden;}
+  .gallery .eyebrow, .gallery .section-title{padding-inline:6vw;}
+  .marquee-track{display:flex; gap:24px; margin-top:60px; width:max-content;}
+  .marquee-track img{
+    width:340px; height:420px; object-fit:cover; border-radius:6px;
+    filter:saturate(1.1) brightness(0.92);
+  }
+
+  /* ===== TESTIMONIAL ===== */
+  .testimonial{
+    background:var(--charcoal); text-align:center;
+    padding-top:160px; padding-bottom:160px;
+  }
+  .testimonial blockquote{
+    font-family:'Cormorant Garamond', serif; font-style:italic;
+    font-size:clamp(1.6rem, 3.4vw, 2.6rem); line-height:1.5; max-width:880px; margin-inline:auto;
+    color:var(--cream);
+  }
+  .testimonial blockquote span{color:var(--brass-light);}
+  .testimonial cite{
+    display:block; margin-top:34px; font-style:normal; font-size:0.85rem;
+    letter-spacing:0.1em; text-transform:uppercase; color:rgba(245,230,211,0.55);
+  }
+
+  /* ===== CTA / VISIT ===== */
+  .visit{background:var(--tandoor); position:relative;}
+  .visit-grid{display:grid; grid-template-columns:1fr 1fr; gap:80px; align-items:start;}
+  .visit-info p{margin-top:18px; color:rgba(245,230,211,0.65); font-weight:300; line-height:1.8;}
+  .visit-detail{margin-top:36px; padding-top:24px; border-top:1px solid rgba(212,162,76,0.2);}
+  .visit-detail .label{font-size:0.74rem; letter-spacing:0.15em; text-transform:uppercase; color:var(--brass); margin-bottom:6px;}
+  .visit-detail .value{font-size:1.05rem; color:var(--cream); font-weight:300;}
+  .visit-cta-box{
+    background:var(--charcoal); border:1px solid rgba(212,162,76,0.25);
+    padding:54px; border-radius:6px;
+  }
+  .visit-cta-box h3{font-size:1.8rem; margin-bottom:14px;}
+  .visit-cta-box p{color:rgba(245,230,211,0.6); font-weight:300; margin-bottom:30px; line-height:1.7;}
+
+  /* ===== FOOTER ===== */
+  footer{background:var(--charcoal); padding:70px 6vw 36px; border-top:1px solid rgba(212,162,76,0.12);}
+  .footer-top{display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:40px;}
+  .footer-cols{display:flex; gap:70px; flex-wrap:wrap;}
+  .footer-col h4{font-size:0.78rem; letter-spacing:0.15em; text-transform:uppercase; color:var(--brass); margin-bottom:18px;}
+  .footer-col a{display:block; margin-bottom:10px; font-size:0.92rem; color:rgba(245,230,211,0.65); transition:color .3s;}
+  .footer-col a:hover{color:var(--brass-light);}
+  .footer-bottom{
+    margin-top:60px; padding-top:24px; border-top:1px solid rgba(212,162,76,0.1);
+    display:flex; justify-content:space-between; flex-wrap:wrap; gap:14px;
+    font-size:0.78rem; color:rgba(245,230,211,0.4);
+  }
+
+  .reveal{opacity:0; transform:translateY(40px);}
+
+  @media (max-width:900px){
+    .nav-links, .nav-cta{display:none;}
+    .menu-toggle{display:flex;}
+    .story-grid, .visit-grid{grid-template-columns:1fr; gap:50px;}
+    .menu-grid{grid-template-columns:1fr;}
+    .story-img-wrap img{height:380px;}
+    section{padding:90px 6vw;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important; transition:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<div class="grain"></div>
+
+<nav id="nav">
+  <div class="logo">ROYAL <span>BIRYANI</span></div>
+  <div class="nav-links">
+    <a href="#story">Our Story</a>
+    <a href="#menu">Menu</a>
+    <a href="#gallery">Gallery</a>
+    <a href="#visit">Visit</a>
+  </div>
+  <a href="tel:+919999999999" class="nav-cta">Order Now</a>
+  <div class="menu-toggle"><span></span><span></span><span></span></div>
+</nav>
+
+<!-- ===== HERO ===== -->
+<section class="hero">
+  <div class="hero-bg">
+    <img src="https://images.unsplash.com/photo-1633945274405-b6c8069047b0?q=80&w=1600&auto=format&fit=crop" alt="Royal Biryani served">
+  </div>
+  <div class="steam-layer"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow"><span class="line"></span>Est. in fire, sealed in dum<span class="line"></span></div>
+    <h1>Royal <em>Biryani</em></h1>
+    <p class="hero-sub">Slow-sealed pots. Layered basmati. A recipe guarded for three generations — opened only at your table.</p>
+    <div class="hero-actions">
+      <a href="#menu" class="btn-primary">View Menu</a>
+      <a href="#visit" class="btn-ghost">Reserve a Table</a>
+    </div>
+  </div>
+  <div class="scroll-cue"><span>Scroll</span><div class="stick"></div></div>
+</section>
+
+<!-- ===== STORY ===== -->
+<section class="story" id="story">
+  <div class="eyebrow"><span class="line"></span>Our Story</div>
+  <h2 class="section-title reveal">Every pot tells the story of <span class="italic-serif">three generations</span> at the flame.</h2>
+  <div class="story-grid">
+    <div class="story-img-wrap reveal">
+      <img src="https://images.unsplash.com/photo-1631515243349-e0cb75fb8d3a?q=80&w=1200&auto=format&fit=crop" alt="Biryani preparation">
+    </div>
+    <div class="story-text">
+      <p class="reveal">It began in 1978 with a single charcoal stove and a brass handi passed down from a grandmother who refused to write down her spice ratios — she said the hand remembers what paper forgets.</p>
+      <p class="reveal">Today, Royal Biryani still cooks the same way: rice and meat sealed together under a wheat-dough lid, left to breathe over slow embers until the kitchen itself smells like a celebration.</p>
+      <div class="story-stats reveal">
+        <div>
+          <div class="stat-num">47</div>
+          <div class="stat-label">Years of Dum</div>
+        </div>
+        <div>
+          <div class="stat-num">12</div>
+          <div class="stat-label">Secret Spices</div>
+        </div>
+        <div>
+          <div class="stat-num">3</div>
+          <div class="stat-label">Generations</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== DUM SEAL SIGNATURE MOMENT ===== -->
+<section class="dum-section" id="dum">
+  <div class="dum-sticky">
+    <div class="dum-caption">
+      <div class="eyebrow"><span class="line"></span>The Dum Seal<span class="line"></span></div>
+      <h2>Sealed in silence.<br><span class="italic-serif">Opened in front of you.</span></h2>
+    </div>
+    <div class="steam-particles">
+      <span style="left:42%; animation: steamRise 4s ease-in infinite;"></span>
+      <span style="left:50%; animation: steamRise 5s ease-in infinite 1s;"></span>
+      <span style="left:58%; animation: steamRise 4.5s ease-in infinite 0.5s;"></span>
+      <span style="left:47%; animation: steamRise 6s ease-in infinite 2s;"></span>
+    </div>
+    <div class="dum-pot-img">
+      <img src="https://images.unsplash.com/photo-1589302168068-964664d93dc0?q=80&w=900&auto=format&fit=crop" alt="Dum biryani pot">
+    </div>
+    <div class="dum-lid">
+      <svg viewBox="0 0 600 300" id="lidSvg">
+        <ellipse cx="300" cy="180" rx="280" ry="60" fill="#3D1F12" stroke="#D4A24C" stroke-width="4"/>
+        <ellipse cx="300" cy="160" rx="240" ry="45" fill="#2A150C" stroke="#D4A24C" stroke-width="2" opacity="0.7"/>
+        <circle cx="300" cy="150" r="14" fill="#D4A24C"/>
+      </svg>
+    </div>
+    <div class="dum-reveal" id="dumReveal">
+      <p>No two pots open the same way — the steam carries saffron, the meat falls off the bone, and the table goes quiet for just a second before the questions about the recipe begin.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+@keyframes steamRise{
+  0%{ transform:translateY(0) scale(1); opacity:0; }
+  20%{ opacity:0.6; }
+  100%{ transform:translateY(-220px) scale(2.4); opacity:0; }
+}
+</style>
+
+<!-- ===== MENU ===== -->
+<section class="menu" id="menu">
+  <div class="menu-header">
+    <div>
+      <div class="eyebrow"><span class="line"></span>The Menu</div>
+      <h2 class="section-title reveal">Each handi, a different ritual.</h2>
+    </div>
+  </div>
+  <div class="menu-tabs">
+    <div class="menu-tab active">Signature Dum</div>
+    <div class="menu-tab">Mutton</div>
+    <div class="menu-tab">Chicken</div>
+    <div class="menu-tab">Vegetarian</div>
+    <div class="menu-tab">Sides</div>
+  </div>
+  <div class="menu-grid">
+    <div class="menu-item reveal">
+      <span class="tag">Bestseller</span>
+      <h3>Royal Mutton Dum</h3>
+      <p>Aged mutton, basmati, 12 hand-ground spices, sealed 90 minutes over charcoal.</p>
+      <div class="price">₹320</div>
+    </div>
+    <div class="menu-item reveal">
+      <span class="tag">Classic</span>
+      <h3>Hyderabadi Chicken</h3>
+      <p>Tender thigh pieces marinated overnight in curd and fried onion masala.</p>
+      <div class="price">₹260</div>
+    </div>
+    <div class="menu-item reveal">
+      <span class="tag">Chef's Pick</span>
+      <h3>Prawn Malabar</h3>
+      <p>Coastal-style prawns, coconut undertones, finished with curry leaf tempering.</p>
+      <div class="price">₹340</div>
+    </div>
+    <div class="menu-item reveal">
+      <span class="tag">Vegetarian</span>
+      <h3>Paneer Lazeez</h3>
+      <p>Saffron rice layered with grilled paneer, cashew, and rose-scented ghee.</p>
+      <div class="price">₹220</div>
+    </div>
+    <div class="menu-item reveal">
+      <span class="tag">Family Size</span>
+      <h3>Royal Family Pot</h3>
+      <p>A full handi serving four — mutton, chicken, and boiled egg in one seal.</p>
+      <div class="price">₹890</div>
+    </div>
+    <div class="menu-item reveal">
+      <span class="tag">Side</span>
+      <h3>Mirchi Ka Salan</h3>
+      <p>Whole green chillies in a roasted peanut and sesame gravy.</p>
+      <div class="price">₹120</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== GALLERY MARQUEE ===== -->
+<section class="gallery" id="gallery">
+  <div class="eyebrow"><span class="line"></span>From the Kitchen</div>
+  <h2 class="section-title reveal">Moments worth the wait.</h2>
+  <div class="marquee-track" id="marqueeTrack">
+    <img src="https://images.unsplash.com/photo-1633945274405-b6c8069047b0?q=80&w=600&auto=format&fit=crop" alt="">
+    <img src="https://images.unsplash.com/photo-1631515243349-e0cb75fb8d3a?q=80&w=600&auto=format&fit=crop" alt="">
+    <img src="https://images.unsplash.com/photo-1589302168068-964664d93dc0?q=80&w=600&auto=format&fit=crop" alt="">
+    <img src="https://images.unsplash.com/photo-1631292784640-2b24be784d5d?q=80&w=600&auto=format&fit=crop" alt="">
+    <img src="https://images.unsplash.com/photo-1599043513900-ed6fe01d3833?q=80&w=600&auto=format&fit=crop" alt="">
+    <img src="https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?q=80&w=600&auto=format&fit=crop" alt="">
+  </div>
+</section>
+
+<!-- ===== TESTIMONIAL ===== -->
+<section class="testimonial">
+  <blockquote class="reveal">“The lid comes off and the whole table leans in. <span>Best biryani in Thirupathur,</span> hands down — every single time.”</blockquote>
+  <cite>— Regular Guest, Weekend Family Table</cite>
+</section>
+
+<!-- ===== VISIT ===== -->
+<section class="visit" id="visit">
+  <div class="visit-grid">
+    <div class="visit-info">
+      <div class="eyebrow"><span class="line"></span>Visit Us</div>
+      <h2 class="section-title reveal">Pull up a chair. The pot is already sealing.</h2>
+      <p class="reveal">Walk-ins welcome. For weekends and family pots, reservation is recommended.</p>
+      <div class="visit-detail">
+        <div class="label">Address</div>
+        <div class="value">Main Bazaar Road, Thirupathur, Tamil Nadu</div>
+      </div>
+      <div class="visit-detail">
+        <div class="label">Hours</div>
+        <div class="value">11:30 AM – 11:00 PM, all days</div>
+      </div>
+      <div class="visit-detail">
+        <div class="label">Phone</div>
+        <div class="value">+91 99999 99999</div>
+      </div>
+    </div>
+    <div class="visit-cta-box reveal">
+      <h3>Reserve your table</h3>
+      <p>Tell us the headcount and we'll have your handi sealing by the time you arrive.</p>
+      <a href="tel:+919999999999" class="btn-primary" style="display:inline-block;">Call to Reserve</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-top">
+    <div class="logo">ROYAL <span>BIRYANI</span></div>
+    <div class="footer-cols">
+      <div class="footer-col">
+        <h4>Explore</h4>
+        <a href="#story">Our Story</a>
+        <a href="#menu">Menu</a>
+        <a href="#gallery">Gallery</a>
+      </div>
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <a href="tel:+919999999999">+91 99999 99999</a>
+        <a href="#visit">Get Directions</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 Royal Biryani. All rights reserved.</span>
+    <span>Dum cooked daily, since 1978.</span>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+gsap.registerPlugin(ScrollTrigger);
+
+/* Nav scroll state */
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', ()=>{
+  nav.classList.toggle('scrolled', window.scrollY > 60);
+});
+
+/* Mobile menu */
+const toggle = document.querySelector('.menu-toggle');
+const navLinks = document.querySelector('.nav-links');
+toggle.addEventListener('click', ()=>{
+  navLinks.style.display = navLinks.style.display === 'flex' ? 'none' : 'flex';
+  navLinks.style.flexDirection = 'column';
+  navLinks.style.position='absolute';
+  navLinks.style.top='100%'; navLinks.style.left='0'; navLinks.style.right='0';
+  navLinks.style.background='rgba(26,15,10,0.97)';
+  navLinks.style.padding='30px 6vw';
+  navLinks.style.gap='22px';
+});
+
+/* HERO entrance */
+gsap.timeline({delay:0.2})
+  .to('.hero-eyebrow', {opacity:1, y:0, duration:0.8, ease:'power2.out'})
+  .from('.hero h1', {opacity:0, y:40, duration:1, ease:'power3.out'}, '-=0.4')
+  .to('.hero h1', {opacity:1}, '-=1')
+  .to('.hero-sub', {opacity:1, duration:0.9, ease:'power2.out'}, '-=0.5')
+  .to('.hero-actions', {opacity:1, duration:0.9, ease:'power2.out'}, '-=0.6')
+  .to('.scroll-cue', {opacity:1, duration:0.8}, '-=0.4');
+
+gsap.to('.hero-bg img', {
+  scale:1, duration:2.4, ease:'power2.out', delay:0.1
+});
+
+/* Hero parallax on scroll */
+gsap.to('.hero-bg img', {
+  yPercent: 15, ease:'none',
+  scrollTrigger:{ trigger:'.hero', start:'top top', end:'bottom top', scrub:true }
+});
+
+/* Generic reveal-on-scroll */
+gsap.utils.toArray('.reveal').forEach((el)=>{
+  gsap.to(el, {
+    opacity:1, y:0, duration:0.9, ease:'power3.out',
+    scrollTrigger:{ trigger:el, start:'top 85%', toggleActions:'play none none none' }
+  });
+});
+
+/* Stagger menu items */
+gsap.utils.toArray('.menu-item').forEach((el,i)=>{
+  gsap.fromTo(el, {opacity:0, y:30}, {
+    opacity:1, y:0, duration:0.7, delay:(i%3)*0.08, ease:'power2.out',
+    scrollTrigger:{ trigger:el, start:'top 90%' }
+  });
+});
+
+/* === SIGNATURE: DUM LID LIFT === */
+const dumTl = gsap.timeline({
+  scrollTrigger:{
+    trigger:'#dum',
+    start:'top top',
+    end:'bottom bottom',
+    scrub:1,
+  }
+});
+dumTl
+  .to('.dum-lid', { y:-260, rotate:-8, opacity:0, ease:'power2.in' }, 0)
+  .to('.dum-caption', { opacity:0, y:-60, ease:'power1.in' }, 0.05)
+  .to('.dum-pot-img', { scale:1.08, y:-10, ease:'power1.out' }, 0.15)
+  .to('#dumReveal', { opacity:1, y:-20, ease:'power2.out' }, 0.35);
+
+/* Menu tab switching (visual only, single menu shown) */
+document.querySelectorAll('.menu-tab').forEach(tab=>{
+  tab.addEventListener('click', ()=>{
+    document.querySelectorAll('.menu-tab').forEach(t=>t.classList.remove('active'));
+    tab.classList.add('active');
+  });
+});
+
+/* Infinite marquee for gallery */
+const track = document.getElementById('marqueeTrack');
+track.innerHTML += track.innerHTML; // duplicate for seamless loop
+gsap.to(track, {
+  xPercent: -50, duration: 28, ease:'none', repeat:-1
+});
+</script>
+
+</body>
+</html>
